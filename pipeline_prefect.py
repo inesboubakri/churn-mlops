@@ -93,6 +93,26 @@ def evaluate_model_task(model, X_test, y_test):
     return evaluate_model(model, X_test, y_test)
 
 
+@task(name="Lancer l'API FastAPI")
+def launch_api():
+    """Lance l'API FastAPI avec uvicorn (Ctrl+C pour l'arrêter)."""
+    try:
+        run_command(
+            [
+                sys.executable,
+                "-m",
+                "uvicorn",
+                "app:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8000",
+            ]
+        )
+    except KeyboardInterrupt:
+        print("API arrêtée.")
+
+
 # ---------------------------------------------------------------- Flows
 @flow(name="code")
 def code_flow():
@@ -119,6 +139,12 @@ def evaluate_flow():
     evaluate_model_task(model, X_test, y_test)
 
 
+@flow(name="api")
+def api_flow():
+    """Flow : lancement de l'API FastAPI."""
+    launch_api()
+
+
 @flow(name="all")
 def all_flow():
     """Flow complet : dépendances, suivi du code, puis pipeline ML."""
@@ -139,7 +165,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Pipeline Prefect - Churn")
     parser.add_argument(
         "--flow",
-        choices=["all", "code", "train", "entrainement", "evaluate"],
+        choices=["all", "code", "train", "entrainement", "evaluate", "api"],
         default="all",
         help="Flow à lancer",
     )
@@ -153,3 +179,5 @@ if __name__ == "__main__":
         train_flow()
     elif args.flow == "evaluate":
         evaluate_flow()
+    elif args.flow == "api":
+        api_flow()

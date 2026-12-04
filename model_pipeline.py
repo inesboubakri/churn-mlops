@@ -88,3 +88,35 @@ def load_model(path="classifier.joblib"):
         Le modèle chargé.
     """
     return joblib.load(path)
+
+
+FEATURE_NAMES = [
+    "CreditScore",
+    "Gender",
+    "Age",
+    "Tenure",
+    "Balance",
+    "NumOfProducts",
+    "HasCrCard",
+    "IsActiveMember",
+    "EstimatedSalary",
+]
+
+
+def predict(model, scaler, features):
+    """Prédit si un client va quitter la banque (churn).
+
+    Args:
+        model: modèle entraîné.
+        scaler: StandardScaler ajusté sur les données d'entraînement.
+        features (list): 9 valeurs dans l'ordre de FEATURE_NAMES.
+    Returns:
+        tuple: (prédiction 0/1, probabilité de churn)
+    """
+    if len(features) != len(FEATURE_NAMES):
+        raise ValueError(f"{len(FEATURE_NAMES)} caractéristiques attendues.")
+    X = pd.DataFrame([features], columns=FEATURE_NAMES)
+    X_scaled = scaler.transform(X)
+    prediction = int(model.predict(X_scaled)[0])
+    probability = float(model.predict_proba(X_scaled)[0][1])
+    return prediction, probability
