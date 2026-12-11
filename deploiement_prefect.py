@@ -2,7 +2,7 @@
 
 from prefect import serve
 
-from pipeline_prefect import all_flow, train_flow, evaluate_flow, code_flow
+from pipeline_prefect import all_flow, train_flow, evaluate_flow, code_flow, cd_flow
 
 if __name__ == "__main__":
     deployments = [
@@ -13,5 +13,7 @@ if __name__ == "__main__":
         # Sans planification : lancés à la demande
         evaluate_flow.to_deployment(name="ml-pipeline-evaluate"),
         code_flow.to_deployment(name="ml-pipeline-code"),
+        # CD : à la demande (build + push + déploiement)
+        cd_flow.to_deployment(name="ml-pipeline-cd"),
     ]
     serve(*deployments)
